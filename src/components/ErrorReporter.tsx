@@ -11,7 +11,7 @@ type ReporterProps = {
 export default function ErrorReporter({ error, reset }: ReporterProps) {
   /* ─ instrumentation shared by every route ─ */
   const lastOverlayMsg = useRef("");
-  const pollRef = useRef<NodeJS.Timeout>();
+  const pollRef = useRef<any>(null); // ← FIXED for Vercel build
 
   useEffect(() => {
     const inIframe = window.parent !== window;
@@ -68,7 +68,7 @@ export default function ErrorReporter({ error, reset }: ReporterProps) {
     return () => {
       window.removeEventListener("error", onError);
       window.removeEventListener("unhandledrejection", onReject);
-      pollRef.current && clearInterval(pollRef.current);
+      if (pollRef.current) clearInterval(pollRef.current);
     };
   }, []);
 
@@ -116,9 +116,7 @@ export default function ErrorReporter({ error, reset }: ReporterProps) {
                 <pre className="mt-2 text-xs bg-muted p-2 rounded overflow-auto">
                   {error.message}
                   {error.stack && (
-                    <div className="mt-2 text-muted-foreground">
-                      {error.stack}
-                    </div>
+                    <div className="mt-2 text-muted-foreground">{error.stack}</div>
                   )}
                   {error.digest && (
                     <div className="mt-2 text-muted-foreground">
